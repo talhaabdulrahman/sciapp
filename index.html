@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCI Pleadings Drafter</title>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6b6b; --line:#d9d5cc; --paper:#faf8f3;
+    --panel:#ffffff; --accent:#7a1f1f; --accent2:#b58a3a; --focus:#7a1f1f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:Georgia,"Times New Roman",serif; color:var(--ink);
+    background:var(--paper); line-height:1.5;
+  }
+  header{
+    border-bottom:2px solid var(--ink); background:var(--panel);
+    padding:20px 24px 16px;
+  }
+  header h1{
+    margin:0; font-size:22px; letter-spacing:.5px; font-weight:700;
+  }
+  header .sub{color:var(--muted); font-size:13px; margin-top:4px;
+    font-family:Arial,Helvetica,sans-serif;}
+  .wrap{max-width:820px; margin:0 auto; padding:22px 20px 80px;}
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:6px; padding:18px 20px; margin-bottom:18px;
+  }
+  .step{
+    font-family:Arial,Helvetica,sans-serif; font-size:11px; font-weight:700;
+    letter-spacing:1.5px; text-transform:uppercase; color:var(--accent);
+    margin:0 0 12px;
+  }
+  label{display:block; font-family:Arial,Helvetica,sans-serif; font-size:12px;
+    color:#333; margin:10px 0 4px; font-weight:600;}
+  .hint{color:var(--muted); font-weight:400; font-size:11px;}
+  input[type=text], select, textarea{
+    width:100%; font-family:Arial,Helvetica,sans-serif; font-size:14px;
+    padding:9px 10px; border:1px solid #c9c4b8; border-radius:4px;
+    background:#fff; color:var(--ink);
+  }
+  input[type=text]:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--focus); box-shadow:0 0 0 2px rgba(122,31,31,.12);
+  }
+  textarea{resize:vertical; line-height:1.45;}
+  .row{display:flex; gap:14px; flex-wrap:wrap;}
+  .row > div{flex:1 1 200px;}
+  .check{display:flex; align-items:center; gap:8px; margin-top:8px;
+    font-family:Arial,Helvetica,sans-serif; font-size:13px;}
+  .check input{width:auto;}
+  .spec{display:none;}
+  .spec.on{display:block;}
+  #drop{
+    border:2px dashed #c1a86a; border-radius:6px; padding:16px;
+    text-align:center; background:#fffdf6; cursor:pointer;
+    font-family:Arial,Helvetica,sans-serif; font-size:13px; color:#6a5a2e;
+  }
+  #drop.hover{background:#fbf3dc; border-color:var(--accent2);}
+  .btn{
+    font-family:Arial,Helvetica,sans-serif; font-weight:700; font-size:13px;
+    letter-spacing:.5px; border:none; border-radius:5px; cursor:pointer;
+    padding:11px 18px;
+  }
+  .btn-fill{background:#f0ead9; color:#5a4a1e; border:1px solid #cbb479;}
+  .btn-fill:hover{background:#e7dcc0;}
+  .btn-go{background:var(--accent); color:#fff; width:100%; padding:15px;
+    font-size:15px; letter-spacing:1px;}
+  .btn-go:hover{background:#5f1717;}
+  .btn-go:disabled{background:#9b8a8a; cursor:wait;}
+  .ocr-bar{height:6px; background:#eee; border-radius:3px; overflow:hidden;
+    margin-top:10px; display:none;}
+  .ocr-bar.on{display:block;}
+  .ocr-bar > div{height:100%; width:0; background:var(--accent2);
+    transition:width .2s;}
+  .ocr-msg{font-family:Arial,Helvetica,sans-serif; font-size:12px;
+    color:var(--muted); margin-top:6px; min-height:16px;}
+  .note{font-family:Arial,Helvetica,sans-serif; font-size:12px;
+    color:var(--muted); margin-top:10px;}
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:12px 20px; border-radius:6px;
+    font-family:Arial,Helvetica,sans-serif; font-size:13px; max-width:90%;
+    box-shadow:0 6px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none;
+    transition:opacity .25s; z-index:50;
+  }
+  .toast.on{opacity:1;}
+  .disc{font-family:Arial,Helvetica,sans-serif; font-size:11px;
+    color:var(--muted); text-align:center; margin-top:10px; line-height:1.6;}
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+<header>
+  <h1>SCI Pleadings Drafter</h1>
+  <div class="sub">Interlocutory applications &amp; Vakalatnama &mdash; Supreme Court of India format &middot; runs entirely in your browser</div>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <p class="step">1 &nbsp;&middot;&nbsp; Document to be drafted</p>
+    <select id="doc_type"></select>
+  </div>
+
+  <div class="card">
+    <p class="step">2 &nbsp;&middot;&nbsp; Quick fill &mdash; paste text or a screenshot</p>
+    <div id="drop">
+      Paste a <b>screenshot</b> here (Ctrl&nbsp;/&nbsp;Cmd&nbsp;+&nbsp;V), drop an image, or
+      <u>click to choose an image</u>.<br>
+      The text is read automatically and placed in the box below.
+    </div>
+    <input type="file" id="imgfile" accept="image/*" style="display:none">
+    <div class="ocr-bar" id="ocrbar"><div id="ocrfill"></div></div>
+    <div class="ocr-msg" id="ocrmsg"></div>
+    <label>Pasted text <span class="hint">(cause title, order extract or SLP heading)</span></label>
+    <textarea id="paste" rows="6" placeholder="Paste or type text here, or paste a screenshot above."></textarea>
+    <div style="margin-top:10px;">
+      <button class="btn btn-fill" id="autofill">Auto-fill fields from this text</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="step">3 &nbsp;&middot;&nbsp; Case details</p>
+    <label>Jurisdiction</label>
+    <select id="jurisdiction"></select>
+    <div class="row">
+      <div><label>SLP No. <span class="hint">(blank if unassigned)</span></label><input type="text" id="slp_no"></div>
+      <div><label>SLP Year</label><input type="text" id="slp_year"></div>
+    </div>
+    <div class="row">
+      <div><label>I.A. No. <span class="hint">(blank if unassigned)</span></label><input type="text" id="ia_no"></div>
+      <div><label>I.A. Year</label><input type="text" id="ia_year"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="step">4 &nbsp;&middot;&nbsp; Parties</p>
+    <label>Petitioner(s) <span class="hint">as in cause title</span></label>
+    <textarea id="petitioner" rows="2"></textarea>
+    <div class="check"><input type="checkbox" id="pet_plural"><label style="margin:0;">More than one Petitioner ( &hellip; Petitioners )</label></div>
+    <label>Respondent(s)</label>
+    <textarea id="respondent" rows="2"></textarea>
+    <div class="check"><input type="checkbox" id="res_plural"><label style="margin:0;">More than one Respondent ( &hellip; Respondents )</label></div>
+  </div>
+
+  <div class="card">
+    <p class="step">5 &nbsp;&middot;&nbsp; Impugned order &mdash; Paragraph 1</p>
+    <label>Date of impugned order <span class="hint">DD.MM.YYYY</span></label>
+    <input type="text" id="order_date">
+    <label>Court <span class="hint">e.g. High Court of Judicature at Allahabad, Lucknow Bench</span></label>
+    <input type="text" id="court">
+    <label>Case No. before that Court <span class="hint">e.g. Criminal Misc. Bail Application No. 7719 of 2022</span></label>
+    <input type="text" id="case_details">
+    <label>Whereby the Hon'ble Court&hellip; <span class="hint">optional short description</span></label>
+    <input type="text" id="whereby">
+  </div>
+
+  <div class="card">
+    <p class="step">6 &nbsp;&middot;&nbsp; Broad content</p>
+    <label>Case-specific facts / grounds <span class="hint">each blank-line-separated block becomes one numbered paragraph</span></label>
+    <textarea id="broad" rows="6"></textarea>
+  </div>
+
+  <div class="card" id="specWrap">
+    <p class="step">7 &nbsp;&middot;&nbsp; Details specific to this document</p>
+    <div class="spec" data-for="delay"><label>Number of days of delay</label><input type="text" id="delay_days"></div>
+    <div class="spec" data-for="trans">
+      <label>Vernacular language <span class="hint">e.g. Hindi</span></label><input type="text" id="language">
+      <label>Annexure No(s). to be translated <span class="hint">e.g. P-3, P-4 and P-7</span></label><input type="text" id="trans_annex">
+    </div>
+    <div class="spec" data-for="cert"><label>Annexure No. of the impugned order <span class="hint">e.g. P-1</span></label><input type="text" id="impugned_annex"></div>
+    <div class="spec" data-for="dir"><label>Direction sought <span class="hint">becomes the prayer clause</span></label><input type="text" id="direction_sought"></div>
+    <div class="spec" data-for="annex"><label>Annexures <span class="hint">one per line; builds the index &amp; the documents list</span></label><textarea id="annexures" rows="4"></textarea></div>
+    <div class="spec" data-for="none"><p class="note">No extra details needed for this document. Proceed to generate.</p></div>
+  </div>
+
+  <div class="card" id="vakWrap">
+    <p class="step">8 &nbsp;&middot;&nbsp; Vakalatnama &mdash; executant details</p>
+    <label>Name of executant</label><input type="text" id="vak_name">
+    <div class="row">
+      <div><label>Father's name (S/o)</label><input type="text" id="vak_father"></div>
+      <div><label>Age (years)</label><input type="text" id="vak_age"></div>
+    </div>
+    <label>Address (R/o)</label><input type="text" id="vak_address">
+    <label>Presently at <span class="hint">e.g. District Jail, Lucknow &mdash; optional</span></label><input type="text" id="vak_present">
+    <div class="row">
+      <div><label>Capacity of executant</label>
+        <select id="capacity">
+          <option>Petitioner</option><option>Petitioners</option>
+          <option>Respondent</option><option>Respondents</option>
+          <option>Appellant</option><option>Applicant</option>
+        </select></div>
+      <div><label>Month &amp; year of execution <span class="hint">e.g. July, 2026</span></label><input type="text" id="month_year"></div>
+    </div>
+    <label>Identified by <span class="hint">e.g. Superintendent of Jail</span></label><input type="text" id="identified_by">
+  </div>
+
+  <div class="card">
+    <p class="step">9 &nbsp;&middot;&nbsp; Advocate &amp; filing</p>
+    <label>Advocate-on-Record</label><input type="text" id="aor_name">
+    <div class="row">
+      <div><label>AOR Code</label><input type="text" id="aor_code"></div>
+      <div><label>AOR Phone</label><input type="text" id="aor_phone"></div>
+    </div>
+    <label>AOR Email</label><input type="text" id="aor_email">
+    <div class="row">
+      <div><label>Drawn on</label><input type="text" id="drawn_on"></div>
+      <div><label>Filed on</label><input type="text" id="filed_on"></div>
+    </div>
+  </div>
+
+  <button class="btn btn-go" id="generate">Generate document (.docx)</button>
+  <p class="disc">
+    Drafts only &mdash; review, correct and settle every document before filing.
+    Nothing here is legal advice. All processing happens in your browser; no data leaves your device.
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== inlined engine ===== */
+/* =========================================================================
+   SCI PLEADINGS DRAFTER  -  shared engine (parser + docx generation)
+   Works in the browser (window.docx) and in Node (require('docx')).
+   Exposes: SCIEngine.DOC_TYPES, SCIEngine.parsePasted(text),
+            SCIEngine.buildDoc(docx, data)  -> docx.Document
+   ========================================================================= */
+(function (root) {
+  "use strict";
+
+  var DOC_TYPES = [
+    "Application Seeking Condonation of Delay in Filing",
+    "Application Seeking Condonation of Delay in Refiling",
+    "Application for Directions",
+    "Application Seeking Exemption from Filing Official Translation",
+    "Application Seeking Exemption from Filing Certified Copy of the Impugned Order",
+    "Application Seeking Permission to Bring on Record Additional Documents",
+    "Application Seeking Permission to File the Special Leave Petition",
+    "Vakalatnama with Memo of Appearance"
+  ];
+
+  var JURISDICTIONS = ["CIVIL APPELLATE JURISDICTION",
+                       "CRIMINAL APPELLATE JURISDICTION"];
+
+  // ---- unit helpers (twips) ------------------------------------------------
+  var INCH = 1440;
+  function inch(x) { return Math.round(x * INCH); }
+  function ptTw(pt) { return Math.round(pt * 20); }   // points -> twips
+  var A4_W = 11906, A4_H = 16838;
+
+  // =======================================================================
+  //  QUICK-FILL PARSER
+  // =======================================================================
+  var DOTS = "(?:\\.{3}|\\u2026)";
+
+  function parsePasted(text) {
+    var out = {};
+    var t = (text || "").replace(/[ \t]+/g, " ");
+    var flat = t.replace(/\n/g, " ");
+
+    var seg = flat;
+    var mm = flat.match(/IN THE MATTER OF:?/i);
+    if (mm) seg = flat.slice(mm.index + mm[0].length);
+
+    function cleanParty(s) {
+      s = s.replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, "");
+      s = s.replace(/^.*?(?:JURISDICTION|SUPREME COURT OF INDIA|IN THE MATTER OF:?|NO\.?\s*\d*\s*OF\s*\d{4})\s*/is, "");
+      return s.replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, "");
+    }
+
+    var m = seg.match(new RegExp(
+      "(.*?)\\s*" + DOTS + "\\s*Petitioners?\\b.*?\\b(?:VERSUS|Versus|VS\\.?|Vs\\.?|V/s)\\b\\s*(.*?)\\s*" + DOTS + "\\s*Respondents?\\b",
+      "is"));
+    if (m) {
+      out.petitioner = cleanParty(m[1]);
+      out.respondent = cleanParty(m[2]);
+    } else {
+      m = t.match(/^\s*(.{3,80}?)\s+(?:v(?:s)?\.?|versus)\s+(.{3,80}?)\s*$/im);
+      if (m) {
+        out.petitioner = m[1].replace(/^[\s.,:]+|[\s.,:]+$/g, "");
+        out.respondent = m[2].replace(/^[\s.,:]+|[\s.,:]+$/g, "");
+      }
+    }
+
+    if (new RegExp(DOTS + "\\s*Petitioners\\b").test(flat)) out.pet_plural = true;
+    if (new RegExp(DOTS + "\\s*Respondents\\b").test(flat) ||
+        /&\s*(?:Ors|Anr)/i.test(out.respondent || "")) out.res_plural = true;
+    if (/&\s*(?:Ors|Anr)/i.test(out.petitioner || "")) out.pet_plural = true;
+
+    m = flat.match(/(?:judgment|judgement|order)[^.\n]{0,120}?dated\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+    if (!m) m = flat.match(/dated\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+    if (m) out.order_date = m[1].replace(/[\/\-]/g, ".");
+
+    m = flat.match(/High Court(?: of Judicature)?(?: of| at| for)?(?: [A-Z][A-Za-z.&']*,?)*(?:\s*(?:at|sitting at)\s+[A-Z][A-Za-z]*)?(?:,?\s*[A-Z][a-z]+\s+Bench)?/);
+    if (m) {
+      var court = m[0].replace(/^[\s,.]+|[\s,.]+$/g, "");
+      court = court.replace(/^Hon'?ble\s+/, "");
+      out.court = court;
+    }
+
+    var slpSpans = [], re = /S\.?L\.?P\.?|SPECIAL LEAVE PETITION/gi, x;
+    while ((x = re.exec(flat))) slpSpans.push(x.index);
+    function insideSlp(pos) {
+      for (var i = 0; i < slpSpans.length; i++)
+        if (slpSpans[i] - 5 <= pos && pos <= slpSpans[i] + 80) return true;
+      return false;
+    }
+    var best = null;
+    var caseRe = /([A-Z][A-Za-z .()\/&\-]{2,70}?No\.?\s*\d+[A-Za-z0-9()\/\-]*\s*(?:of|\/)\s*\d{4})/g;
+    while ((x = caseRe.exec(flat))) {
+      if (insideSlp(x.index)) continue;
+      var cand = x[1].trim().replace(/^(?:in|In|IN)\s+/, "").trim();
+      cand = cand.split(/\bin\s+(?=[A-Z])/).pop().trim();
+      if (best === null || cand.length > best.length) best = cand;
+    }
+    if (best) out.case_details = best;
+
+    m = flat.match(/S(?:PECIAL)?\.?\s*L(?:EAVE)?\.?\s*P(?:ETITION)?\.?\s*\(?\s*(C|Crl|CRL|Criminal|Civil)?\.?\s*\)?\s*No\.?\s*(\d+)\s*(?:of|\/)\s*(\d{4})/i);
+    if (m) {
+      out.slp_no = m[2]; out.slp_year = m[3];
+      var kind = (m[1] || "").toLowerCase();
+      if (kind.charAt(0) === "c" && kind.indexOf("r") === -1)
+        out.jurisdiction = "CIVIL APPELLATE JURISDICTION";
+      else if (kind) out.jurisdiction = "CRIMINAL APPELLATE JURISDICTION";
+    }
+    return out;
+  }
+
+  // =======================================================================
+  //  DOCX GENERATION
+  // =======================================================================
+  function buildDoc(docx, d) {
+    if (d.doc_type === "Vakalatnama with Memo of Appearance")
+      return buildVakalatnama(docx, d);
+    return buildApplication(docx, d);
+  }
+
+  // ---- small text/paragraph helpers (closure over docx) ------------------
+  function makeKit(docx, ctx) {
+    var P = docx.Paragraph, T = docx.TextRun, A = docx.AlignmentType,
+        TabT = docx.TabStopType, LRT = docx.LineRuleType;
+
+    function run(text, opt) {
+      opt = opt || {};
+      var o = { text: opt.caps ? String(text).toUpperCase() : text,
+                font: "Times New Roman", size: ctx.size };
+      if (opt.bold) o.bold = true;
+      if (opt.underline) o.underline = {};
+      return new T(o);
+    }
+    function spacing(after) {
+      return { line: ctx.line, lineRule: LRT.AUTO, after: ptTw(after == null ? ctx.after : after), before: 0 };
+    }
+    function para(children, opt) {
+      opt = opt || {};
+      var o = { children: children, spacing: spacing(opt.after) };
+      if (opt.align) o.alignment = opt.align;
+      if (opt.indent) o.indent = opt.indent;
+      if (opt.tabStops) o.tabStops = opt.tabStops;
+      if (opt.justify) o.alignment = A.JUSTIFIED;
+      return new P(o);
+    }
+    function line(text, opt) {
+      opt = opt || {};
+      return para([run(text, opt)], { align: opt.center ? A.CENTER : opt.align, after: opt.after });
+    }
+    function center(text, opt) {
+      opt = opt || {}; opt.center = true;
+      if (opt.bold === undefined) opt.bold = true;
+      return para([run(text, opt)], { align: A.CENTER, after: opt.after });
+    }
+    function partyLine(name, marker, after) {
+      return new P({
+        spacing: spacing(after),
+        tabStops: [{ type: TabT.RIGHT, position: ctx.contentW }],
+        children: [ run(name, { bold: true, caps: true }),
+                    run("\t"),
+                    run("\u2026 " + marker, { bold: true }) ]
+      });
+    }
+    function numbered(n, text) {
+      return new P({
+        alignment: A.JUSTIFIED,
+        indent: { left: inch(0.5), hanging: inch(0.5) },
+        tabStops: [{ type: TabT.LEFT, position: inch(0.5) }],
+        spacing: spacing(8),
+        children: [ run(n + ".\t" + text) ]
+      });
+    }
+    function lettered(letter, text) {
+      return new P({
+        alignment: A.JUSTIFIED,
+        indent: { left: inch(0.75), hanging: inch(0.45) },
+        tabStops: [{ type: TabT.LEFT, position: inch(0.75) }],
+        spacing: spacing(8),
+        children: [ run("(" + letter + ")\t" + text) ]
+      });
+    }
+    return { run: run, para: para, line: line, center: center,
+             partyLine: partyLine, numbered: numbered, lettered: lettered,
+             P: P, T: T, A: A };
+  }
+
+  // ---- borderless / bordered table helpers -------------------------------
+  function noBorders(docx) {
+    var n = { style: docx.BorderStyle.NONE, size: 0, color: "FFFFFF" };
+    return { top: n, bottom: n, left: n, right: n,
+             insideHorizontal: n, insideVertical: n };
+  }
+  function plainBorders(docx) {
+    var b = { style: docx.BorderStyle.SINGLE, size: 6, color: "000000" };
+    return { top: b, bottom: b, left: b, right: b,
+             insideHorizontal: b, insideVertical: b };
+  }
+
+  // ---- shared text blocks -------------------------------------------------
+  function slpLabel(d) {
+    return (d.jurisdiction.indexOf("CIVIL") !== -1)
+      ? "SPECIAL LEAVE PETITION (C)" : "SPECIAL LEAVE PETITION (CRL.)";
+  }
+  function blank(v) { v = (v || "").trim(); return v ? v : "_______"; }
+
+  function annexLabel(s, dflt) {
+    s = (s || "").trim().replace(/[.;,]+$/, "");
+    if (!s) return dflt || "Annexure P-___";
+    if (/^annexure/i.test(s)) return s;
+    return "Annexure " + s;
+  }
+  function isPluralAnnex(s) { return /,|&|\band\b|\bto\b/i.test(s || ""); }
+
+  function paraOne(d) {
+    var txt = "That the present Special Leave Petition is filed against the impugned judgment and final order dated "
+      + d.order_date + " passed by the Hon'ble " + d.court + " in " + d.case_details;
+    var w = (d.whereby || "").trim().replace(/\.+$/, "");
+    if (w) txt += ", whereby " + w;
+    return txt + ".";
+  }
+  var BREVITY = "That the facts and circumstances of the accompanying Special Leave Petition are not reiterated herein for the sake of brevity. The contents of the accompanying Special Leave Petition may kindly be read as part and parcel of the present application.";
+  var BONAFIDE = "That the present application is bona fide and in the interest of justice.";
+
+  function broadParas(d) {
+    var raw = (d.broad || "").trim();
+    if (!raw) return [];
+    return raw.split(/\n\s*\n/).map(function (b) {
+      b = b.trim().replace(/\n/g, " ");
+      if (!b) return null;
+      if (!/^that\b/i.test(b))
+        b = "That " + (b.length > 1 ? b.charAt(0).toLowerCase() + b.slice(1) : b);
+      if (!/[.]$/.test(b)) b += ".";
+      return b;
+    }).filter(Boolean);
+  }
+
+  function annexureRows(d) {
+    var raw = (d.annexures || "").trim();
+    if (!raw) return { rows: [], listing: [] };
+    var items = raw.split(/\n/).map(function (s) { return s.trim(); })
+                   .filter(Boolean);
+    var rows = [], listing = [];
+    items.forEach(function (item, i) {
+      var label = "ANNEXURE A-" + (i + 1);
+      rows.push([(i + 2) + ".", label + ": " + item]);
+      listing.push(label + ": " + item);
+    });
+    return { rows: rows, listing: listing };
+  }
+
+  // ---- application builder ------------------------------------------------
+  function buildApplication(docx, d) {
+    var ctx = { size: 28, line: 360, after: 6,
+                mL: inch(1.5), mR: inch(0.8), mT: inch(1.0), mB: inch(1.0),
+                contentW: A4_W - inch(1.5) - inch(0.8) };
+    var k = makeKit(docx, ctx);
+    var A = k.A, kids = [];
+    var title = d.doc_type.toUpperCase();
+    var t = d.doc_type;
+    var ar = annexureRows(d);
+
+    function causeTitle(withIA) {
+      kids.push(k.center("IN THE SUPREME COURT OF INDIA", { after: 2 }));
+      kids.push(k.center(d.jurisdiction, { after: 2 }));
+      if (withIA) {
+        kids.push(k.center("I.A. NO. " + blank(d.ia_no) + " OF " + (d.ia_year || d.slp_year), { after: 2 }));
+        kids.push(k.center("IN", { after: 2 }));
+      }
+      kids.push(k.center(slpLabel(d) + " NO. " + blank(d.slp_no) + " OF " + d.slp_year, { after: 6 }));
+      kids.push(k.line("IN THE MATTER OF:", { bold: true, after: 6 }));
+      kids.push(k.partyLine(d.petitioner, "Petitioner" + (d.pet_plural ? "s" : ""), 6));
+      kids.push(k.center("VERSUS", { after: 6 }));
+      kids.push(k.partyLine(d.respondent, "Respondent" + (d.res_plural ? "s" : ""), 6));
+      kids.push(k.para([], { after: 6 }));
+    }
+
+    // optional index page
+    if (ar.rows.length) {
+      causeTitle(true);
+      kids.push(k.center(title, { underline: true, after: 8 }));
+      kids.push(k.center("[FOR INDEX: PLEASE SEE INSIDE]", { bold: false, after: 10 }));
+      kids.push(k.para([ k.run("ADVOCATE FOR THE PETITIONER" + (d.pet_plural ? "S" : "") + ": "),
+                         k.run(d.aor_name.toUpperCase(), { bold: true }) ], { after: 14 }));
+      kids.push(k.center("INDEX", { after: 8 }));
+      var allRows = [["1.", title]].concat(ar.rows);
+      kids.push(indexTable(docx, ctx, allRows));
+      kids.push(new k.P({ children: [ new docx.PageBreak() ] }));
+    }
+
+    causeTitle(true);
+
+    // address block
+    kids.push(k.center(title, { underline: true, after: 12 }));
+    kids.push(k.line("TO,", { bold: true, after: 2 }));
+    kids.push(k.line("THE HON'BLE CHIEF JUSTICE OF INDIA", { bold: true, after: 2 }));
+    kids.push(k.line("AND HIS COMPANION JUSTICES OF THE", { bold: true, after: 2 }));
+    kids.push(k.line("SUPREME COURT OF INDIA", { bold: true, after: 10 }));
+    kids.push(k.center("THE HUMBLE APPLICATION OF THE", { after: 2 }));
+    kids.push(k.center("PETITIONER" + (d.pet_plural ? "S" : "") + " ABOVE NAMED", { after: 10 }));
+    kids.push(k.line("MOST RESPECTFULLY SHOWETH:", { bold: true, underline: true, after: 10 }));
+
+    var body = [paraOne(d), BREVITY], prayer;
+
+    if (t.indexOf("Condonation of Delay") === 0 || /Condonation of Delay/.test(t)) {
+      var mode = /Refiling/.test(t) ? "refiling" : "filing";
+      var days = blank(d.delay_days);
+      body.push("That the present application is being filed seeking condonation of delay of " + days + " days in " + mode + " the accompanying Special Leave Petition.");
+      body.push("That there is a delay of " + days + " days in " + mode + " the accompanying Special Leave Petition. The delay has occasioned on account of the reasons stated hereinafter.");
+      body = body.concat(broadParas(d));
+      body.push("That the delay in " + mode + " the accompanying Special Leave Petition is neither intentional nor deliberate, but has occasioned due to the reasons stated hereinabove, which were beyond the control of the Petitioner.");
+      body.push("That the Petitioner has a good case on merits and is likely to succeed before this Hon'ble Court. In case the delay is not condoned, the Petitioner shall suffer grave and irreparable loss and injury. No prejudice shall be caused to the Respondent if the delay is condoned.");
+      prayer = ["condone the delay of " + days + " days in " + mode + " the accompanying Special Leave Petition;"];
+    } else if (t === "Application for Directions") {
+      body.push("That the present application is being filed seeking issuance of appropriate directions, in the facts and circumstances stated hereinafter.");
+      body = body.concat(broadParas(d));
+      body.push("That for the reasons stated hereinabove, it is necessary and expedient in the interest of justice that appropriate directions be issued by this Hon'ble Court.");
+      var sought = (d.direction_sought || "").trim().replace(/[.;]+$/, "");
+      prayer = sought ? [sought + ";"]
+        : ["allow the present application and issue appropriate directions in the facts and circumstances of the present case;"];
+    } else if (/Official Translation/.test(t)) {
+      var lang = (d.language || "vernacular").trim();
+      var ann = annexLabel(d.trans_annex);
+      var plural = isPluralAnnex(ann);
+      var isare = plural ? "are" : "is";
+      var dw = plural ? "documents" : "document";
+      body.push("That the present application is being filed seeking exemption from filing official translation of " + ann + " filed with the accompanying Special Leave Petition.");
+      body.push("That " + ann + " filed with the accompanying Special Leave Petition " + isare + " in " + lang + " language. The Petitioner has annexed true typed and translated copies of the said " + dw + ". The said translations are true and correct translations of the original " + dw + ".");
+      body.push("That the process of obtaining official translation of the said " + dw + " is likely to consume considerable time and would delay the adjudication of the accompanying Special Leave Petition.");
+      body = body.concat(broadParas(d));
+      body.push("That no prejudice shall be caused to the Respondent if the exemption as prayed for is granted.");
+      prayer = ["exempt the Petitioner from filing official translation of " + ann + " filed with the accompanying Special Leave Petition and take on record the true typed and translated copies filed by the Petitioner;"];
+    } else if (/Certified Copy/.test(t)) {
+      var an2 = annexLabel(d.impugned_annex, "Annexure P-___");
+      body.push("That the present application is being filed seeking exemption from filing the certified copy of the impugned judgment and final order dated " + d.order_date + " passed by the Hon'ble " + d.court + " in " + d.case_details + ", annexed as " + an2 + " with the accompanying Special Leave Petition.");
+      body.push("That the Petitioner has annexed a true copy of the impugned order dated " + d.order_date + " as " + an2 + ", downloaded from the official website of the Hon'ble " + d.court + ". The said copy is a true copy of the impugned order.");
+      body.push("That the Petitioner has applied for the certified copy of the impugned order and undertakes to place the same on record as and when it is made available.");
+      body = body.concat(broadParas(d));
+      body.push("That no prejudice shall be caused to the Respondent if the exemption as prayed for is granted.");
+      prayer = ["exempt the Petitioner from filing the certified copy of the impugned judgment and final order dated " + d.order_date + " passed by the Hon'ble " + d.court + " in " + d.case_details + ", and take on record the true copy of the impugned order annexed as " + an2 + " with the accompanying Special Leave Petition;"];
+    } else if (/Additional Documents/.test(t)) {
+      body.push("That the present application is being filed seeking permission to bring on record additional documents.");
+      if (ar.listing.length)
+        body.push("That the following additional documents are necessary for the just, proper and effective adjudication of the accompanying Special Leave Petition: " + ar.listing.join("; ") + ".");
+      else
+        body.push("That the additional documents annexed herewith are necessary for the just, proper and effective adjudication of the accompanying Special Leave Petition.");
+      body = body.concat(broadParas(d));
+      body.push("That the said documents are true copies of their respective originals. No prejudice shall be caused to the Respondent if the said documents are taken on record.");
+      var ref = ar.listing.length
+        ? " (" + ar.listing.map(function (_, i) { return "Annexure A-" + (i + 1); }).join(", ") + ")" : "";
+      prayer = ["permit the Petitioner to bring on record the additional documents annexed with the present application" + ref + ";"];
+    } else if (/Permission to File/.test(t)) {
+      body.push("That the present application is being filed seeking permission to file the accompanying Special Leave Petition.");
+      body = body.concat(broadParas(d));
+      prayer = ["allow the present application and permit the Petitioner to file the accompanying Special Leave Petition;"];
+    } else {
+      body = body.concat(broadParas(d));
+      prayer = ["allow the present application;"];
+    }
+
+    body.push(BONAFIDE);
+    body.forEach(function (txt, i) { kids.push(k.numbered(i + 1, txt)); });
+
+    // prayer
+    kids.push(k.center("PRAYER", { after: 8 }));
+    kids.push(k.para([ k.run("In view of the facts and circumstances stated hereinabove, it is most respectfully prayed that this Hon'ble Court may graciously be pleased to:") ], { justify: true, after: 8 }));
+    var letters = "abcdefgh";
+    prayer.forEach(function (cl, i) { kids.push(k.lettered(letters[i], cl)); });
+    kids.push(k.lettered(letters[prayer.length],
+      "pass such other and further order(s) as this Hon'ble Court may deem fit and proper in the facts and circumstances of the present case."));
+    kids.push(k.center("AND FOR THIS ACT OF KINDNESS THE " + (d.pet_plural ? "PETITIONERS" : "PETITIONER") + " SHALL EVER PRAY AS DUTY BOUND FOREVER", { after: 14 }));
+
+    kids.push(filingBlock(docx, ctx, d, k));
+
+    return assemble(docx, ctx, kids);
+  }
+
+  function indexTable(docx, ctx, rows) {
+    var A = docx.AlignmentType, W = docx.WidthType;
+    var total = ctx.contentW;
+    var w = [Math.round(total * 0.12), Math.round(total * 0.68), Math.round(total * 0.20)];
+    function cell(text, width, bold, center) {
+      return new docx.TableCell({
+        width: { size: width, type: W.DXA },
+        children: [ new docx.Paragraph({
+          alignment: center ? A.CENTER : A.LEFT,
+          spacing: { after: ptTw(2), line: 240, lineRule: docx.LineRuleType.AUTO },
+          children: [ new docx.TextRun({ text: text, bold: !!bold, font: "Times New Roman", size: ctx.size }) ]
+        }) ]
+      });
+    }
+    var trs = [ new docx.TableRow({ children: [
+      cell("S. NO.", w[0], true, true),
+      cell("PARTICULARS", w[1], true, true),
+      cell("PAGE NO.", w[2], true, true) ] }) ];
+    rows.forEach(function (r) {
+      trs.push(new docx.TableRow({ children: [
+        cell(r[0], w[0], false, true),
+        cell(r[1], w[1], false, false),
+        cell("", w[2], false, true) ] }));
+    });
+    return new docx.Table({
+      width: { size: total, type: W.DXA },
+      borders: plainBorders(docx),
+      rows: trs
+    });
+  }
+
+  function filingBlock(docx, ctx, d, k) {
+    var A = docx.AlignmentType, W = docx.WidthType;
+    var half = Math.round(ctx.contentW / 2);
+    function P(children, align, beforePt) {
+      return new docx.Paragraph({
+        alignment: align || A.LEFT,
+        spacing: { after: ptTw(1), before: ptTw(beforePt || 0), line: 240, lineRule: docx.LineRuleType.AUTO },
+        children: children
+      });
+    }
+    function R(text, bold) { return new docx.TextRun({ text: text, bold: !!bold, font: "Times New Roman", size: ctx.size }); }
+    var left = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [
+      P([ R("Drawn on: " + (d.drawn_on || "__.__.____"), true) ]),
+      P([ R("Filed on: " + (d.filed_on || "__.__.____"), true) ]),
+      P([ R("New Delhi") ]) ] });
+    var right = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [
+      P([ R("FILED BY:", true) ], A.CENTER),
+      P([ R(d.aor_name.toUpperCase(), true) ], A.CENTER, 18),
+      P([ R("ADVOCATE FOR THE PETITIONER" + (d.pet_plural ? "S" : ""), true) ], A.CENTER) ] });
+    return new docx.Table({
+      width: { size: ctx.contentW, type: W.DXA },
+      alignment: docx.AlignmentType.CENTER,
+      borders: noBorders(docx),
+      rows: [ new docx.TableRow({ children: [left, right] }) ]
+    });
+  }
+
+  // ---- vakalatnama builder (one A4 page) ----------------------------------
+  function executantSentence(d) {
+    var name = (d.vak_name || "_______________").trim().replace(/,+$/, "");
+    var age = (d.vak_age || "____").trim();
+    var father = (d.vak_father || "_______________").trim().replace(/,+$/, "");
+    var addr = (d.vak_address || "_______________").trim().replace(/[.,]+$/, "");
+    var present = (d.vak_present || "").trim().replace(/[.,]+$/, "");
+    var cap = d.capacity || "Petitioner";
+    var s = "I, " + name + ", aged about " + age + " years, S/o " + father + ", R/o " + addr;
+    if (present) s += ", presently at " + present;
+    s += ", the " + cap + " in the captioned matter above, do hereby appoint and retain:";
+    return s;
+  }
+
+  function buildVakalatnama(docx, d) {
+    var ctx = { size: 23, line: 240, after: 3,
+                mL: inch(1.1), mR: inch(0.7), mT: inch(0.55), mB: inch(0.55),
+                contentW: A4_W - inch(1.1) - inch(0.7) };
+    var k = makeKit(docx, ctx);
+    var A = k.A, W = docx.WidthType, kids = [];
+    var cap = d.capacity || "Petitioner";
+    var monthYear = d.month_year || defaultMonthYear();
+
+    kids.push(k.center("IN THE SUPREME COURT OF INDIA", { after: 1 }));
+    kids.push(k.center(d.jurisdiction, { after: 1 }));
+    kids.push(k.center(slpLabel(d) + " NO. " + blank(d.slp_no) + " OF " + d.slp_year, { after: 3 }));
+    kids.push(k.line("IN THE MATTER OF:", { bold: true, after: 2 }));
+    kids.push(k.partyLine(d.petitioner, "Petitioner" + (d.pet_plural ? "s" : ""), 2));
+    kids.push(k.center("VERSUS", { after: 2 }));
+    kids.push(k.partyLine(d.respondent, "Respondent" + (d.res_plural ? "s" : ""), 4));
+    kids.push(k.center("VAKALATNAMA", { underline: true, after: 4 }));
+
+    kids.push(k.para([ k.run(executantSentence(d)) ], { justify: true, after: 4 }));
+
+    kids.push(k.center(d.aor_name + ", Advocate on Record" + (d.aor_code ? " (Code " + d.aor_code + ")" : ""), { after: 1 }));
+    var contact = [d.aor_phone, d.aor_email].filter(Boolean).join(" | ");
+    if (contact) kids.push(k.center(contact, { after: 4 }));
+
+    kids.push(k.para([ k.run("to act & appear for me/us in the above Appeal/ Petition & on my/our behalf to conduct & prosecute (or defend) or withdraw the same with due instructions & all proceedings that may be taken in respect of any application connected with the same or any decree or order passed therein, including proceedings in taxation & application for Review, to file & obtain return of documents & to deposit & receive money on my/our behalf & in the said Appeal/ Petition/ Reference & in application for review & to represent me/us & to take all necessary steps on my/our behalf in the above matter. I/We agree to ratify all acts done by the aforesaid Advocate in pursuance of this authority.") ], { justify: true, after: 4 }));
+
+    kids.push(k.line("Dated this the ____ day of " + monthYear + ".", { after: 6 }));
+
+    // signature table (borderless)
+    function P(children, align, beforePt) {
+      return new docx.Paragraph({
+        alignment: align || A.LEFT,
+        spacing: { after: ptTw(1), before: ptTw(beforePt || 0), line: 240, lineRule: docx.LineRuleType.AUTO },
+        children: children });
+    }
+    function R(text, bold) { return new docx.TextRun({ text: text, bold: !!bold, font: "Times New Roman", size: ctx.size }); }
+    var half = Math.round(ctx.contentW / 2);
+    var sigLeft = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [
+      P([ R("IDENTIFIED BY:", true) ]),
+      P([ R(d.identified_by || "_______________________") ], A.LEFT, 26) ] });
+    var sigRight = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [
+      P([ R("SIGNATURE OF CLIENT / EXECUTANT", true) ], A.CENTER),
+      P([ R("ACCEPTED", true) ], A.CENTER, 20),
+      P([ R("Advocate") ], A.CENTER, 16) ] });
+    kids.push(new docx.Table({
+      width: { size: ctx.contentW, type: W.DXA },
+      borders: noBorders(docx),
+      rows: [ new docx.TableRow({ children: [sigLeft, sigRight] }) ] }));
+
+    // memo of appearance (same page)
+    kids.push(k.para([], { after: 4 }));
+    kids.push(k.center("MEMO OF APPEARANCE", { underline: true, after: 4 }));
+    kids.push(k.line("To,", { after: 1 }));
+    kids.push(k.line("The Registrar, Supreme Court of India, New Delhi.", { after: 4 }));
+    kids.push(k.line("Sir,", { after: 2 }));
+    kids.push(k.para([ k.run("Please enter my appearance on behalf of the " + cap + " in the matter above mentioned.") ], { justify: true, after: 4 }));
+    kids.push(k.line("Dated this the ____ day of " + monthYear + ".", { after: 8 }));
+
+    var memoLeft = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [ P([ R("") ]) ] });
+    var memoRight = new docx.TableCell({ width: { size: half, type: W.DXA }, children: [
+      P([ R("Yours faithfully,", true) ], A.CENTER),
+      P([ R(d.aor_name.toUpperCase(), true) ], A.CENTER, 20),
+      P([ R("Advocate-on-Record") ], A.CENTER) ] });
+    kids.push(new docx.Table({
+      width: { size: ctx.contentW, type: W.DXA },
+      borders: noBorders(docx),
+      rows: [ new docx.TableRow({ children: [memoLeft, memoRight] }) ] }));
+
+    return assemble(docx, ctx, kids);
+  }
+
+  function defaultMonthYear() {
+    var m = ["January","February","March","April","May","June","July",
+             "August","September","October","November","December"];
+    var now = new Date();
+    return m[now.getMonth()] + ", " + now.getFullYear();
+  }
+
+  function assemble(docx, ctx, kids) {
+    return new docx.Document({
+      styles: { default: { document: {
+        run: { font: "Times New Roman", size: ctx.size },
+        paragraph: { spacing: { line: ctx.line, lineRule: docx.LineRuleType.AUTO, after: ptTw(ctx.after) } } } } },
+      sections: [{
+        properties: { page: {
+          size: { width: A4_W, height: A4_H },
+          margin: { top: ctx.mT, right: ctx.mR, bottom: ctx.mB, left: ctx.mL } } },
+        children: kids
+      }]
+    });
+  }
+
+  root.SCIEngine = {
+    DOC_TYPES: DOC_TYPES,
+    JURISDICTIONS: JURISDICTIONS,
+    parsePasted: parsePasted,
+    buildDoc: buildDoc,
+    defaultMonthYear: defaultMonthYear
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = root.SCIEngine;
+
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* ===== UI wiring ===== */
+(function(){
+  var E = window.SCIEngine;
+  var $ = function(id){ return document.getElementById(id); };
+
+  // populate selects
+  E.DOC_TYPES.forEach(function(t){
+    var o=document.createElement("option"); o.value=t; o.textContent=t;
+    $("doc_type").appendChild(o);
+  });
+  E.JURISDICTIONS.forEach(function(j){
+    var o=document.createElement("option"); o.value=j; o.textContent=j;
+    $("jurisdiction").appendChild(o);
+  });
+
+  // defaults
+  var now=new Date();
+  var dd=String(now.getDate()).padStart(2,"0");
+  var mm=String(now.getMonth()+1).padStart(2,"0");
+  var today=dd+"."+mm+"."+now.getFullYear();
+  $("jurisdiction").value="CRIMINAL APPELLATE JURISDICTION";
+  $("slp_year").value=now.getFullYear();
+  $("ia_year").value=now.getFullYear();
+  $("aor_name").value="Talha Abdul Rahman";
+  $("aor_code").value="2467";
+  $("aor_phone").value="+91 8130500766";
+  $("aor_email").value="officeoftalha@gmail.com";
+  $("drawn_on").value=today; $("filed_on").value=today;
+  $("month_year").value=E.defaultMonthYear();
+
+  // which spec panel + vak panel to show
+  function refreshSpec(){
+    var t=$("doc_type").value, key="none";
+    if(/Condonation of Delay/.test(t)) key="delay";
+    else if(/Official Translation/.test(t)) key="trans";
+    else if(/Certified Copy/.test(t)) key="cert";
+    else if(/Directions/.test(t)) key="dir";
+    else if(/Additional Documents/.test(t)) key="annex";
+    var isVak = /Vakalatnama/.test(t);
+    document.querySelectorAll(".spec").forEach(function(el){
+      el.classList.toggle("on", el.getAttribute("data-for")===key && !isVak);
+    });
+    $("specWrap").style.display = isVak ? "none" : "";
+    $("vakWrap").style.display = isVak ? "" : "none";
+  }
+  $("doc_type").addEventListener("change", refreshSpec);
+  refreshSpec();
+
+  // toast
+  var toastTimer;
+  function toast(msg){
+    var el=$("toast"); el.textContent=msg; el.classList.add("on");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove("on");},3800);
+  }
+
+  // ---- OCR ----
+  var drop=$("drop"), imgfile=$("imgfile"), bar=$("ocrbar"), fill=$("ocrfill"), msg=$("ocrmsg");
+  function runOCR(blob){
+    if(typeof Tesseract==="undefined"){ toast("OCR library still loading — try again in a moment."); return; }
+    bar.classList.add("on"); fill.style.width="0%"; msg.textContent="Reading image…";
+    Tesseract.recognize(blob,"eng",{ logger:function(m){
+      if(m.status==="recognizing text"){ fill.style.width=Math.round(m.progress*100)+"%"; msg.textContent="Recognising text… "+Math.round(m.progress*100)+"%"; }
+      else if(m.status){ msg.textContent=m.status+"…"; }
+    }}).then(function(res){
+      var txt=(res.data.text||"").trim();
+      bar.classList.remove("on"); fill.style.width="0%";
+      if(!txt){ msg.textContent="No text was detected in the image."; return; }
+      var box=$("paste");
+      box.value = box.value.trim() ? (box.value.trim()+"\n"+txt) : txt;
+      msg.textContent="Text extracted. Review it, then press Auto-fill.";
+      doAutofill(true);
+    }).catch(function(err){
+      bar.classList.remove("on"); msg.textContent="OCR failed: "+err.message;
+    });
+  }
+  drop.addEventListener("click", function(){ imgfile.click(); });
+  imgfile.addEventListener("change", function(){ if(imgfile.files[0]) runOCR(imgfile.files[0]); });
+  ["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("hover");}); });
+  ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("hover");}); });
+  drop.addEventListener("drop", function(e){
+    var f=e.dataTransfer.files[0]; if(f && /^image\//.test(f.type)) runOCR(f);
+  });
+  // paste image anywhere
+  window.addEventListener("paste", function(e){
+    var items=(e.clipboardData||{}).items||[];
+    for(var i=0;i<items.length;i++){
+      if(items[i].type && items[i].type.indexOf("image")===0){
+        var blob=items[i].getAsFile(); if(blob){ e.preventDefault(); runOCR(blob); return; }
+      }
+    }
+  });
+
+  // ---- auto-fill ----
+  function setChk(id,v){ if(v) $(id).checked=true; }
+  function doAutofill(silent){
+    var found=E.parsePasted($("paste").value);
+    var keys=Object.keys(found);
+    if(!keys.length){ if(!silent) toast("No recognisable details found — fill the fields manually."); return; }
+    var filled=[];
+    if(found.petitioner){ $("petitioner").value=found.petitioner; filled.push("Petitioner"); }
+    if(found.respondent){ $("respondent").value=found.respondent; filled.push("Respondent"); }
+    setChk("pet_plural",found.pet_plural); setChk("res_plural",found.res_plural);
+    if(found.order_date){ $("order_date").value=found.order_date; filled.push("Order date"); }
+    if(found.court){ $("court").value=found.court; filled.push("Court"); }
+    if(found.case_details){ $("case_details").value=found.case_details; filled.push("Case No."); }
+    if(found.slp_no){ $("slp_no").value=found.slp_no; $("slp_year").value=found.slp_year; filled.push("SLP No./Year"); }
+    if(found.jurisdiction){ $("jurisdiction").value=found.jurisdiction; filled.push("Jurisdiction"); }
+    toast("Auto-filled: "+filled.join(", ")+". Please verify each field.");
+  }
+  $("autofill").addEventListener("click", function(){ doAutofill(false); });
+
+  // ---- collect + generate ----
+  function collect(){
+    function v(id){ return $(id).value; }
+    return {
+      doc_type:v("doc_type"), jurisdiction:v("jurisdiction"),
+      slp_no:v("slp_no"), slp_year:v("slp_year")||"____",
+      ia_no:v("ia_no"), ia_year:v("ia_year"),
+      petitioner:$("petitioner").value.trim(), respondent:$("respondent").value.trim(),
+      pet_plural:$("pet_plural").checked, res_plural:$("res_plural").checked,
+      order_date:v("order_date").trim()||"__.__.____",
+      court:v("court").trim()||"High Court",
+      case_details:v("case_details").trim()||"________",
+      whereby:v("whereby"),
+      broad:$("broad").value,
+      delay_days:v("delay_days"), language:v("language"), trans_annex:v("trans_annex"),
+      impugned_annex:v("impugned_annex"), direction_sought:v("direction_sought"),
+      annexures:$("annexures").value,
+      vak_name:v("vak_name"), vak_father:v("vak_father"), vak_age:v("vak_age"),
+      vak_address:v("vak_address"), vak_present:v("vak_present"),
+      capacity:v("capacity"), identified_by:v("identified_by"), month_year:v("month_year"),
+      aor_name:v("aor_name").trim()||"Talha Abdul Rahman", aor_code:v("aor_code").trim(),
+      aor_phone:v("aor_phone").trim(), aor_email:v("aor_email").trim(),
+      drawn_on:v("drawn_on").trim(), filed_on:v("filed_on").trim()
+    };
+  }
+  function download(blob,name){
+    var url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=name; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},1500);
+  }
+  $("generate").addEventListener("click", function(){
+    if(typeof docx==="undefined"){ toast("Document library still loading — try again in a moment."); return; }
+    var d=collect();
+    if(!d.petitioner || !d.respondent){ toast("Please enter the names of both parties."); return; }
+    if(d.doc_type!=="Vakalatnama with Memo of Appearance" && d.order_date==="__.__.____"){
+      if(!confirm("The date of the impugned order is blank. Paragraph 1 will carry a blank. Continue?")) return;
+    }
+    var btn=$("generate"); btn.disabled=true; var old=btn.textContent; btn.textContent="Generating…";
+    try{
+      var doc=E.buildDoc(docx, d);
+      docx.Packer.toBlob(doc).then(function(blob){
+        var fn=d.doc_type.replace(/[^A-Za-z0-9]+/g,"_")+"_"+
+               (d.petitioner.split("\n")[0].slice(0,24).replace(/[^A-Za-z0-9]+/g,"_"))+".docx";
+        download(blob,fn); toast("Saved: "+fn+" — review before filing.");
+        btn.disabled=false; btn.textContent=old;
+      }).catch(function(err){ toast("Error: "+err.message); btn.disabled=false; btn.textContent=old; });
+    }catch(err){ toast("Error: "+err.message); btn.disabled=false; btn.textContent=old; }
+  });
+})();
+</script>
+</body>
+</html>
