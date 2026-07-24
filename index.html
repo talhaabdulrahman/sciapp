@@ -89,6 +89,23 @@
     transition:opacity .25s; z-index:50;
   }
   .toast.on{opacity:1;}
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(20,18,16,.55); z-index:60;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-bg.on{display:flex;}
+  .modal{
+    background:#fff; border-radius:8px; max-width:520px; width:100%;
+    max-height:86vh; overflow:auto; padding:22px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  .modal h3{margin:0 0 6px; font-size:18px;}
+  .modalsub{font-family:Arial,Helvetica,sans-serif; font-size:12px;
+    color:var(--muted); margin:0 0 14px; line-height:1.55;}
+  .modalbtns{display:flex; gap:10px; justify-content:flex-end; margin-top:18px;
+    flex-wrap:wrap;}
+  .btn-ghost{background:#f2efe9; color:#444; border:1px solid #d5cfc3;}
+  .btn-ghost:hover{background:#e8e4db;}
   .disc{font-family:Arial,Helvetica,sans-serif; font-size:11px;
     color:var(--muted); text-align:center; margin-top:10px; line-height:1.6;}
   a{color:var(--accent);}
@@ -199,6 +216,70 @@
     <label>Identified by <span class="hint">e.g. Superintendent of Jail</span></label><input type="text" id="identified_by">
   </div>
 
+  <div class="card" id="ltrWrap">
+    <p class="step">8 &nbsp;&middot;&nbsp; Urgency letter &amp; mentioning proforma</p>
+    <div class="row">
+      <div><label>I am the advocate for the</label>
+        <select id="ltr_party">
+          <option>Petitioner</option><option>Petitioners</option>
+          <option>Respondent</option><option>Respondents</option>
+          <option>Appellant</option><option>Applicant</option>
+        </select></div>
+      <div><label>Date of letter</label><input type="text" id="ltr_date"></div>
+    </div>
+    <div class="row">
+      <div><label>Matter type <span class="hint">e.g. Bail Matter &mdash; appears in the subject</span></label><input type="text" id="ltr_matter_type"></div>
+      <div><label>Listing date sought <span class="hint">blank = "urgently"</span></label><input type="text" id="ltr_listing_date"></div>
+    </div>
+    <div class="row">
+      <div><label>Diary No. <span class="hint">if not yet numbered</span></label><input type="text" id="diary_no"></div>
+      <div><label>To be listed along with <span class="hint">optional, e.g. SLP Cr. 8757/2025</span></label><input type="text" id="ltr_along_with"></div>
+    </div>
+
+    <div class="check"><input type="checkbox" id="is_fresh" checked><label style="margin:0;">Fresh matter &mdash; state the impugned order in the letter <span class="hint">(uses Section 5 above)</span></label></div>
+    <div class="check"><input type="checkbox" id="notice_issued"><label style="margin:0;">This Hon'ble Court has issued notice</label></div>
+    <div id="noticeBox" style="display:none;">
+      <div class="row">
+        <div><label>Notice issued on</label><input type="text" id="notice_date"></div>
+        <div><label>Coram <span class="hint">optional</span></label><input type="text" id="notice_coram"></div>
+      </div>
+    </div>
+    <label>Counter / rejoinder status <span class="hint">optional, one line for the letter</span></label>
+    <input type="text" id="counter_status">
+
+    <label>Grounds for urgency / reason for mentioning <span class="hint">each blank-line-separated block becomes one numbered ground</span></label>
+    <textarea id="urgency_grounds" rows="4"></textarea>
+
+    <p class="step" style="margin-top:18px;">Proforma details <span class="hint" style="letter-spacing:0;text-transform:none;font-weight:400;">&mdash; filled in as far as known; leave blank to print a dash</span></p>
+    <div class="row">
+      <div><label>1. Ready for listing/hearing</label><input type="text" id="pf_ready" placeholder="YES"></div>
+      <div><label>2. Date appearing for listing</label><input type="text" id="pf_date_appearing" placeholder="YES"></div>
+    </div>
+    <div class="row">
+      <div><label>3. Service position</label><input type="text" id="pf_service" placeholder="SERVICE COMPLETE"></div>
+      <div><label>4. Date process was filed</label><input type="text" id="pf_process_date"></div>
+    </div>
+    <div class="row">
+      <div><label>5. Status of matter</label><input type="text" id="pf_status" placeholder="PENDING AT MOTION HEARING STAGE"></div>
+      <div><label>6. Leave granted on</label><input type="text" id="pf_leave" placeholder="N.A."></div>
+    </div>
+    <div class="row">
+      <div><label>7. Latest order dated</label><input type="text" id="pf_latest_order"></div>
+      <div><label>7. Latest order by</label><input type="text" id="pf_latest_order_by" placeholder="Registrar"></div>
+    </div>
+    <label>9. Counter / rejoinder filed</label><input type="text" id="pf_counter">
+    <div class="row">
+      <div><label>10. Main matter listed on</label><input type="text" id="pf_listed_on"></div>
+      <div><label>11. Mentioned earlier on</label><input type="text" id="pf_earlier_mention" placeholder="N.A."></div>
+    </div>
+    <label>12. Advocates to be served for mentioning</label><input type="text" id="pf_to_serve">
+    <div class="row">
+      <div><label>13. Advocate who will mention <span class="hint">blank = AOR</span></label><input type="text" id="pf_mentioning_adv"></div>
+      <div><label>Mobile <span class="hint">blank = AOR phone</span></label><input type="text" id="pf_mobile"></div>
+    </div>
+    <label>Email <span class="hint">blank = AOR email</span></label><input type="text" id="pf_email">
+  </div>
+
   <div class="card">
     <p class="step">9 &nbsp;&middot;&nbsp; Advocate &amp; filing</p>
     <label>Advocate-on-Record</label><input type="text" id="aor_name">
@@ -218,6 +299,18 @@
     Drafts only &mdash; review, correct and settle every document before filing.
     Nothing here is legal advice. All processing happens in your browser; no data leaves your device.
   </p>
+</div>
+
+<div class="modal-bg" id="modalbg">
+  <div class="modal">
+    <h3 id="modaltitle">A few details are missing</h3>
+    <p class="modalsub">These are needed for an accurate document. Fill what you can &mdash; anything left blank will print as a blank for you to complete by hand.</p>
+    <div id="modalfields"></div>
+    <div class="modalbtns">
+      <button class="btn btn-ghost" id="modalskip">Skip &amp; generate anyway</button>
+      <button class="btn btn-fill" id="modalok">Use these &amp; generate</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -241,7 +334,8 @@
     "Application Seeking Exemption from Filing Certified Copy of the Impugned Order",
     "Application Seeking Permission to Bring on Record Additional Documents",
     "Application Seeking Permission to File the Special Leave Petition",
-    "Vakalatnama with Memo of Appearance"
+    "Vakalatnama with Memo of Appearance",
+    "Urgency Letter (Letterhead) + Mentioning Proforma"
   ];
 
   var JURISDICTIONS = ["CIVIL APPELLATE JURISDICTION",
@@ -269,7 +363,14 @@
 
     function cleanParty(s) {
       s = s.replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, "");
-      s = s.replace(/^.*?(?:JURISDICTION|SUPREME COURT OF INDIA|IN THE MATTER OF:?|NO\.?\s*\d*\s*OF\s*\d{4})\s*/is, "");
+      // strip heading residue repeatedly (earliest-match first, so loop)
+      var strip = /^.*?(?:JURISDICTION|SUPREME COURT OF INDIA|IN THE MATTER OF:?|\(Mentioning Branch\)|Diary\s*No\.?\s*\d+\s*of\s*\d{4}|No\.?\s*\d+\s*of\s*\d{4})\s*/is;
+      for (var g = 0; g < 6; g++) {
+        var before = s;
+        s = s.replace(strip, "");
+        s = s.replace(/^(?:SLP|S\.L\.P\.?)\s*\([^)]*\)\s*/i, "");
+        if (s === before) break;
+      }
       return s.replace(/^[\s.,:;\-]+|[\s.,:;\-]+$/g, "");
     }
 
@@ -314,11 +415,56 @@
     var caseRe = /([A-Z][A-Za-z .()\/&\-]{2,70}?No\.?\s*\d+[A-Za-z0-9()\/\-]*\s*(?:of|\/)\s*\d{4})/g;
     while ((x = caseRe.exec(flat))) {
       if (insideSlp(x.index)) continue;
+      if (/Diary\s*No/i.test(x[1])) continue;
+      if (/SUPREME COURT|Mentioning Branch/i.test(x[1])) continue;
       var cand = x[1].trim().replace(/^(?:in|In|IN)\s+/, "").trim();
       cand = cand.split(/\bin\s+(?=[A-Z])/).pop().trim();
       if (best === null || cand.length > best.length) best = cand;
     }
     if (best) out.case_details = best;
+
+    // Diary No. (mentioning proforma / fresh filings)
+    m = flat.match(/Diary\s*No\.?\s*(\d+)\s*(?:of|\/)\s*(\d{4})/i);
+    if (m) { out.diary_no = m[1]; out.slp_year = m[2]; }
+
+    // Notice issued on <date>
+    m = flat.match(/(?:Notice|Rule Nisi)[^.\n]{0,60}?issued\s+on\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+    if (m) { out.notice_issued = true; out.notice_date = m[1].replace(/[\/\-]/g, "."); }
+    else {
+      m = flat.match(/(?:pleased to )?issue[d]?\s+notice[^.\n]{0,40}?dated\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+      if (m) { out.notice_issued = true; out.notice_date = m[1].replace(/[\/\-]/g, "."); }
+    }
+    // coram after notice
+    m = flat.match(/\(?coram\)?\s*((?:Hon['\u2019]?ble[^\n]{0,70}?)(?:\s+and\s+Hon['\u2019]?ble[^\n]{0,70}?)?)(?=\s*(?:\d+\.|$|\n))/i);
+    if (m) out.notice_coram = m[1].trim().replace(/[.;,]+$/, "");
+
+    // counter filed on <date>
+    m = flat.match(/Counter\s+filed\s+on\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})([^.\n]{0,60})/i);
+    if (m) {
+      var tail = (m[2] || "").replace(/\s*\d{1,2}\s*$/, "").trim();
+      out.pf_counter = ("Counter filed on " + m[1].replace(/[\/\-]/g, ".") +
+        (tail ? " " + tail : "")).replace(/[.;,]+$/, "");
+    }
+
+    // main matter listed on
+    m = flat.match(/(?:noted to be|is)\s+listed\s+on\s+(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+    if (m) out.pf_listed_on = m[1].replace(/[\/\-]/g, ".");
+
+    // process filed on
+    m = flat.match(/process\s+was\s+filed[:\s]*(\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4})/i);
+    if (m) out.pf_process_date = m[1].replace(/[\/\-]/g, ".");
+
+    // service position
+    m = flat.match(/Service\s+position[^:\n]*:\s*([^\n0-9]{3,40})/i);
+    if (m) out.pf_service = m[1].trim().replace(/[.;,]+$/, "");
+
+    // status of matter
+    m = flat.match(/Status\s+of\s+matter[^:\n]*:\s*([^\n0-9]{3,60})/i);
+    if (m) out.pf_status = m[1].trim().replace(/[.;,]+$/, "");
+
+    // FIR number
+    m = flat.match(/FIR\s+No\.?\s*([\d\/]+\s*(?:of\s*\d{4})?)/i);
+    if (m) out.fir_no = m[1].trim();
 
     m = flat.match(/S(?:PECIAL)?\.?\s*L(?:EAVE)?\.?\s*P(?:ETITION)?\.?\s*\(?\s*(C|Crl|CRL|Criminal|Civil)?\.?\s*\)?\s*No\.?\s*(\d+)\s*(?:of|\/)\s*(\d{4})/i);
     if (m) {
@@ -337,6 +483,8 @@
   function buildDoc(docx, d) {
     if (d.doc_type === "Vakalatnama with Memo of Appearance")
       return buildVakalatnama(docx, d);
+    if (d.doc_type === "Urgency Letter (Letterhead) + Mentioning Proforma")
+      return buildUrgencyLetter(docx, d);
     return buildApplication(docx, d);
   }
 
@@ -739,6 +887,315 @@
     return assemble(docx, ctx, kids);
   }
 
+
+  // =======================================================================
+  //  LETTERHEAD  -  URGENCY / MENTIONING LETTER  +  MENTIONING PROFORMA
+  // =======================================================================
+  var LH = {
+    name: "Talha Abdul Rahman",
+    quals: "B.A., LL.B. (Hons.), B.C.L. (Oxon.)",
+    role: "Advocate on Record",
+    office: "Office: D-6, First Floor, Nizamuddin West, New Delhi | 110013",
+    contact: "Email: talha@talha.in | Mobile: +91 8130500766",
+    headFont: "Constantia",
+    bodyFont: "Calibri"
+  };
+
+  function lhOverride(d) {
+    return {
+      name: (d.lh_name || LH.name),
+      quals: (d.lh_quals || LH.quals),
+      role: (d.lh_role || LH.role),
+      office: (d.lh_office || LH.office),
+      contact: (d.lh_contact || LH.contact)
+    };
+  }
+
+  function letterHeader(docx, d, size) {
+    var A = docx.AlignmentType, L = lhOverride(d);
+    function p(text, sz, bold, after) {
+      return new docx.Paragraph({
+        alignment: A.CENTER,
+        spacing: { after: ptTw(after || 0), line: 240, lineRule: docx.LineRuleType.AUTO },
+        children: [ new docx.TextRun({ text: text, bold: !!bold,
+          font: LH.headFont, size: sz }) ]
+      });
+    }
+    return new docx.Header({ children: [
+      p(L.name, 42, true, 0),
+      p(L.quals, 20, true, 0),
+      p(L.role, 26, true, 2)
+    ] });
+  }
+
+  function letterFooter(docx, d) {
+    var A = docx.AlignmentType, L = lhOverride(d);
+    function p(text) {
+      return new docx.Paragraph({
+        alignment: A.CENTER,
+        spacing: { after: 0, line: 240, lineRule: docx.LineRuleType.AUTO },
+        children: [ new docx.TextRun({ text: text, bold: true,
+          font: LH.headFont, size: 17 }) ]
+      });
+    }
+    return new docx.Footer({ children: [ p(L.office), p(L.contact) ] });
+  }
+
+  // caption e.g. "MANISH TIWARI VS. STATE OF U.P. AND ANR"
+  function caseCaption(d) {
+    if ((d.case_caption || "").trim()) return d.case_caption.trim();
+    var p = (d.petitioner || "").trim().replace(/\s+/g, " ");
+    var r = (d.respondent || "").trim().replace(/\s+/g, " ");
+    return (p + " VS. " + r).toUpperCase();
+  }
+
+  // "SLP (Crl.) No. 11735 of 2026"  /  "SLP (Civil) Diary No. 57951 of 2025"
+  function matterNumber(d) {
+    if ((d.matter_no || "").trim()) return d.matter_no.trim();
+    var civil = (d.jurisdiction || "").indexOf("CIVIL") !== -1;
+    var kind = civil ? "(Civil)" : "(Crl.)";
+    var yr = d.slp_year || new Date().getFullYear();
+    if ((d.diary_no || "").trim())
+      return "SLP " + kind + " Diary No. " + d.diary_no.trim() + " of " + yr;
+    if ((d.slp_no || "").trim())
+      return "SLP " + kind + " No. " + d.slp_no.trim() + " of " + yr;
+    return "SLP " + kind + " No. _______ of " + yr;
+  }
+
+  function todayStr() {
+    var n = new Date();
+    return String(n.getDate()).padStart(2, "0") + "." +
+           String(n.getMonth() + 1).padStart(2, "0") + "." + n.getFullYear();
+  }
+
+  function splitLines(s) {
+    return (s || "").split(/\n/).map(function (x) { return x.trim(); })
+                    .filter(Boolean);
+  }
+  function splitBlocks(s) {
+    return (s || "").trim().split(/\n\s*\n/).map(function (b) {
+      return b.trim().replace(/\n/g, " ");
+    }).filter(Boolean);
+  }
+
+  // ---- URGENCY / MENTIONING LETTER (one A4 page) -------------------------
+  function buildUrgencyLetter(docx, d) {
+    var SZ = d.letter_compact ? 20 : 22;          // 10pt or 11pt
+    var ctx = { size: SZ, line: 252, after: 5,
+                mL: inch(0.9), mR: inch(0.9), mT: inch(1.45), mB: inch(0.95),
+                contentW: A4_W - inch(0.9) - inch(0.9) };
+    var A = docx.AlignmentType, kids = [];
+    var party = d.ltr_party || "Petitioner";
+    var partyLower = party.toLowerCase();
+
+    function R(text, o) {
+      o = o || {};
+      return new docx.TextRun({ text: text, bold: !!o.bold, italics: !!o.italics,
+        underline: o.underline ? {} : undefined,
+        font: LH.bodyFont, size: SZ });
+    }
+    function P(children, o) {
+      o = o || {};
+      return new docx.Paragraph({
+        alignment: o.align,
+        spacing: { after: ptTw(o.after == null ? 5 : o.after),
+                   before: ptTw(o.before || 0),
+                   line: 252, lineRule: docx.LineRuleType.AUTO },
+        indent: o.indent, tabStops: o.tabStops,
+        children: children });
+    }
+    function num(n, text) {
+      return new docx.Paragraph({
+        alignment: A.JUSTIFIED,
+        indent: { left: inch(0.42), hanging: inch(0.28) },
+        tabStops: [{ type: docx.TabStopType.LEFT, position: inch(0.42) }],
+        spacing: { after: ptTw(5), line: 252, lineRule: docx.LineRuleType.AUTO },
+        children: [ R(n + ".\t" + text) ] });
+    }
+
+    // To / Date line
+    kids.push(new docx.Paragraph({
+      tabStops: [{ type: docx.TabStopType.RIGHT, position: ctx.contentW }],
+      spacing: { after: ptTw(1), line: 252, lineRule: docx.LineRuleType.AUTO },
+      children: [ R("To,"), R("\t"), R("Date: " + (d.ltr_date || todayStr())) ] }));
+    kids.push(P([ R("Registrar,") ], { after: 1 }));
+    kids.push(P([ R("Hon'ble Supreme Court of India") ], { after: 1 }));
+    kids.push(P([ R("Tilak Marg, New Delhi.") ], { after: 8 }));
+
+    kids.push(P([ R(matterNumber(d), { bold: true }) ], { align: A.CENTER, after: 4 }));
+    kids.push(P([ R(caseCaption(d), { italics: true }) ], { align: A.CENTER, after: 6 }));
+
+    var subj = "URGENCY LETTER";
+    if ((d.ltr_matter_type || "").trim())
+      subj += ": " + d.ltr_matter_type.trim().toUpperCase();
+    kids.push(P([ R(subj, { bold: true, underline: true }) ], { align: A.CENTER, after: 4 }));
+
+    var seek = (d.ltr_listing_date || "").trim()
+      ? "SEEKING MATTER TO BE LISTED ON " + d.ltr_listing_date.trim()
+      : "SEEKING MATTER TO BE LISTED URGENTLY";
+    kids.push(P([ R(seek, { bold: true, underline: true }) ], { align: A.CENTER, after: 8 }));
+
+    kids.push(P([ R("Dear Sir,") ], { after: 6 }));
+
+    // ---- numbered body -------------------------------------------------
+    var n = 1;
+    kids.push(num(n++, "In the captioned case, I am the advocate for the " + party + "."));
+
+    if (d.is_fresh) {
+      var t = "The instant Special Leave Petition challenges the impugned judgment and order dated "
+        + (d.order_date && d.order_date !== "__.__.____" ? d.order_date : "__.__.____")
+        + " passed by the Hon'ble " + (d.court || "High Court");
+      if ((d.case_details || "").trim() && d.case_details !== "________")
+        t += " in " + d.case_details.trim();
+      if ((d.whereby || "").trim())
+        t += ", whereby " + d.whereby.trim().replace(/\.+$/, "");
+      kids.push(num(n++, t + "."));
+    }
+
+    splitBlocks(d.broad).forEach(function (b) {
+      if (!/[.]$/.test(b)) b += ".";
+      kids.push(num(n++, b));
+    });
+
+    if (d.notice_issued) {
+      var nt = "That this Hon'ble Court vide order dated "
+        + ((d.notice_date || "").trim() || "__.__.____")
+        + " was pleased to issue notice in the matter";
+      if ((d.notice_coram || "").trim()) nt += " (coram: " + d.notice_coram.trim() + ")";
+      kids.push(num(n++, nt + "."));
+    }
+    if ((d.counter_status || "").trim())
+      kids.push(num(n++, d.counter_status.trim().replace(/\.*$/, ".")));
+
+    // ---- grounds for urgency -------------------------------------------
+    var grounds = splitBlocks(d.urgency_grounds);
+    if (grounds.length) {
+      kids.push(P([ R("GROUNDS FOR URGENCY", { bold: true }) ],
+        { align: A.CENTER, after: 5, before: 4 }));
+      grounds.forEach(function (g) {
+        if (!/[.]$/.test(g)) g += ".";
+        kids.push(num(n++, g));
+      });
+    }
+
+    var pray = "Therefore, it is humbly prayed to list the matter " + matterNumber(d);
+    pray += (d.ltr_listing_date || "").trim()
+      ? " for hearing on " + d.ltr_listing_date.trim()
+      : " for hearing at the earliest";
+    if ((d.ltr_along_with || "").trim())
+      pray += " along with " + d.ltr_along_with.trim();
+    kids.push(P([ R(pray + ".") ], { align: A.JUSTIFIED, after: 8, before: 4 }));
+
+    kids.push(P([ R("Best regards,") ], { after: 30 }));
+    var L = lhOverride(d);
+    kids.push(P([ R(L.name + " | CC: " + (d.aor_code || "2467")) ], { after: 0 }));
+
+    return new docx.Document({
+      styles: { default: { document: {
+        run: { font: LH.bodyFont, size: SZ },
+        paragraph: { spacing: { line: 252, lineRule: docx.LineRuleType.AUTO, after: ptTw(5) } } } } },
+      sections: [{
+        properties: { page: {
+          size: { width: A4_W, height: A4_H },
+          margin: { top: ctx.mT, right: ctx.mR, bottom: ctx.mB, left: ctx.mL } } },
+        headers: { default: letterHeader(docx, d, SZ) },
+        footers: { default: letterFooter(docx, d) },
+        children: kids
+      }]
+    });
+  }
+
+  // ---- MENTIONING PROFORMA (one A4 page) ---------------------------------
+  function buildProforma(docx, d) {
+    var SZ = 22;
+    var ctx = { mL: inch(1.0), mR: inch(0.9), mT: inch(0.7), mB: inch(0.7),
+                contentW: A4_W - inch(1.0) - inch(0.9) };
+    var A = docx.AlignmentType, kids = [];
+    var party = d.ltr_party || "Petitioner";
+
+    function R(text, o) {
+      o = o || {};
+      return new docx.TextRun({ text: text, bold: !!o.bold, italics: !!o.italics,
+        underline: o.underline ? {} : undefined, font: LH.bodyFont, size: SZ });
+    }
+    function P(children, o) {
+      o = o || {};
+      return new docx.Paragraph({
+        alignment: o.align,
+        spacing: { after: ptTw(o.after == null ? 4 : o.after),
+                   before: ptTw(o.before || 0),
+                   line: 252, lineRule: docx.LineRuleType.AUTO },
+        tabStops: o.tabStops, indent: o.indent, children: children });
+    }
+    // numbered item: label in normal, answer in bold
+    function item(n, label, answer) {
+      var kidsRun = [ R(n + ".\t" + label) ];
+      if (answer) kidsRun.push(R(" " + answer, { bold: true }));
+      return new docx.Paragraph({
+        alignment: A.JUSTIFIED,
+        indent: { left: inch(0.42), hanging: inch(0.28) },
+        tabStops: [{ type: docx.TabStopType.LEFT, position: inch(0.42) }],
+        spacing: { after: ptTw(4), line: 252, lineRule: docx.LineRuleType.AUTO },
+        children: kidsRun });
+    }
+    function partyRow(name, marker) {
+      return new docx.Paragraph({
+        tabStops: [{ type: docx.TabStopType.RIGHT, position: ctx.contentW }],
+        spacing: { after: ptTw(3), line: 252, lineRule: docx.LineRuleType.AUTO },
+        children: [ R(name.toUpperCase(), { bold: true }), R("\t"),
+                    R("\u2026" + marker, { bold: true }) ] });
+    }
+
+    kids.push(P([ R("IN THE SUPREME COURT OF INDIA", { bold: true, underline: true }) ],
+      { align: A.CENTER, after: 2 }));
+    kids.push(P([ R("(Mentioning Branch)") ], { align: A.CENTER, after: 4 }));
+    kids.push(P([ R(matterNumber(d), { bold: true }) ], { align: A.CENTER, after: 8 }));
+
+    kids.push(partyRow(d.petitioner || "", "PETITIONER" + (d.pet_plural ? "S" : "")));
+    kids.push(P([ R("VS.") ], { align: A.CENTER, after: 3 }));
+    kids.push(partyRow(d.respondent || "", "RESPONDENT" + (d.res_plural ? "S" : "")));
+
+    kids.push(P([ R("Please supply the information on the following points, so that the matter is proceeded for mentioning:") ],
+      { align: A.JUSTIFIED, after: 6, before: 6 }));
+
+    var U = "___________";
+    kids.push(item(1, "State whether IA/ Main matter is ready for listing/hearing:", d.pf_ready || U));
+    kids.push(item(2, "State whether as per computer any date is appearing for listing IA/Main matter:", d.pf_date_appearing || U));
+    kids.push(item(3, "Service position in the matter:", d.pf_service || U));
+    kids.push(item(4, "State the date when process was filed:", d.pf_process_date || U));
+    kids.push(item(5, "Status of matter:", d.pf_status || U));
+    kids.push(item(6, "Leave was granted on", d.pf_leave || "N.A."));
+    kids.push(item(7, "Latest order dated", (d.pf_latest_order || U) +
+      ((d.pf_latest_order_by || "").trim() ? " by " + d.pf_latest_order_by.trim() : "")));
+    kids.push(item(8, "Notice/ Rule Nisi issued on",
+      (d.notice_issued ? ((d.notice_date || U) +
+        ((d.notice_coram || "").trim() ? " by (coram) " + d.notice_coram.trim() : ""))
+        : (d.pf_notice_na || "N.A."))));
+    kids.push(item(9, "Counter/Rejoinder Filed:", d.pf_counter || U));
+    kids.push(item(10, "Main matter is noted to be listed on", d.pf_listed_on || U));
+    kids.push(item(11, "Date of Mention, if mentioned earlier:", d.pf_earlier_mention || "N.A."));
+    kids.push(item(12, "Advocate/Party-in-person, by whom the matter is to be necessarily noted/to be served for mentioning \u2013", d.pf_to_serve || U));
+    kids.push(item(13, "Name of Advocate who will mention the matter:", d.pf_mentioning_adv || lhOverride(d).name));
+
+    kids.push(P([ R("With mobile and email id:", { bold: true }) ], { after: 3, before: 4 }));
+    kids.push(P([ R(d.pf_mentioning_adv || lhOverride(d).name) ], { after: 2 }));
+    kids.push(P([ R("Mobile: " + (d.pf_mobile || (d.aor_phone || "+91 8130500766"))) ], { after: 2 }));
+    kids.push(P([ R("Email ID: " + (d.pf_email || (d.aor_email || "talha@talha.in"))) ], { after: 8 }));
+    kids.push(P([ R("Advocate for the " + party.toLowerCase()) ], { after: 0 }));
+
+    return new docx.Document({
+      styles: { default: { document: {
+        run: { font: LH.bodyFont, size: SZ },
+        paragraph: { spacing: { line: 252, lineRule: docx.LineRuleType.AUTO, after: ptTw(4) } } } } },
+      sections: [{
+        properties: { page: {
+          size: { width: A4_W, height: A4_H },
+          margin: { top: ctx.mT, right: ctx.mR, bottom: ctx.mB, left: ctx.mL } } },
+        children: kids
+      }]
+    });
+  }
+
   function defaultMonthYear() {
     var m = ["January","February","March","April","May","June","July",
              "August","September","October","November","December"];
@@ -765,6 +1222,11 @@
     JURISDICTIONS: JURISDICTIONS,
     parsePasted: parsePasted,
     buildDoc: buildDoc,
+    buildUrgencyLetter: buildUrgencyLetter,
+    buildProforma: buildProforma,
+    matterNumber: matterNumber,
+    caseCaption: caseCaption,
+    todayStr: todayStr,
     defaultMonthYear: defaultMonthYear
   };
 
@@ -801,6 +1263,10 @@
   $("aor_email").value="officeoftalha@gmail.com";
   $("drawn_on").value=today; $("filed_on").value=today;
   $("month_year").value=E.defaultMonthYear();
+  $("ltr_date").value=today;
+  $("notice_issued").addEventListener("change", function(){
+    $("noticeBox").style.display = this.checked ? "" : "none";
+  });
 
   // which spec panel + vak panel to show
   function refreshSpec(){
@@ -811,11 +1277,13 @@
     else if(/Directions/.test(t)) key="dir";
     else if(/Additional Documents/.test(t)) key="annex";
     var isVak = /Vakalatnama/.test(t);
+    var isLtr = /Urgency Letter/.test(t);
     document.querySelectorAll(".spec").forEach(function(el){
-      el.classList.toggle("on", el.getAttribute("data-for")===key && !isVak);
+      el.classList.toggle("on", el.getAttribute("data-for")===key && !isVak && !isLtr);
     });
-    $("specWrap").style.display = isVak ? "none" : "";
+    $("specWrap").style.display = (isVak||isLtr) ? "none" : "";
     $("vakWrap").style.display = isVak ? "" : "none";
+    $("ltrWrap").style.display = isLtr ? "" : "none";
   }
   $("doc_type").addEventListener("change", refreshSpec);
   refreshSpec();
@@ -879,6 +1347,18 @@
     if(found.case_details){ $("case_details").value=found.case_details; filled.push("Case No."); }
     if(found.slp_no){ $("slp_no").value=found.slp_no; $("slp_year").value=found.slp_year; filled.push("SLP No./Year"); }
     if(found.jurisdiction){ $("jurisdiction").value=found.jurisdiction; filled.push("Jurisdiction"); }
+    if(found.diary_no){ $("diary_no").value=found.diary_no; filled.push("Diary No."); }
+    if(found.notice_issued){
+      $("notice_issued").checked=true; $("noticeBox").style.display="";
+      if(found.notice_date) $("notice_date").value=found.notice_date;
+      if(found.notice_coram) $("notice_coram").value=found.notice_coram;
+      filled.push("Notice details");
+    }
+    ["pf_service","pf_status","pf_process_date","pf_counter","pf_listed_on"].forEach(function(f){
+      if(found[f]){ $(f).value=found[f]; }
+    });
+    if(found.pf_service||found.pf_status||found.pf_counter||found.pf_listed_on||found.pf_process_date)
+      filled.push("Proforma details");
     toast("Auto-filled: "+filled.join(", ")+". Please verify each field.");
   }
   $("autofill").addEventListener("click", function(){ doAutofill(false); });
@@ -905,7 +1385,26 @@
       capacity:v("capacity"), identified_by:v("identified_by"), month_year:v("month_year"),
       aor_name:v("aor_name").trim()||"Talha Abdul Rahman", aor_code:v("aor_code").trim(),
       aor_phone:v("aor_phone").trim(), aor_email:v("aor_email").trim(),
-      drawn_on:v("drawn_on").trim(), filed_on:v("filed_on").trim()
+      drawn_on:v("drawn_on").trim(), filed_on:v("filed_on").trim(),
+      ltr_party:v("ltr_party"), ltr_date:v("ltr_date").trim(),
+      ltr_matter_type:v("ltr_matter_type").trim(),
+      ltr_listing_date:v("ltr_listing_date").trim(),
+      ltr_along_with:v("ltr_along_with").trim(),
+      diary_no:v("diary_no").trim(),
+      is_fresh:$("is_fresh").checked, notice_issued:$("notice_issued").checked,
+      notice_date:v("notice_date").trim(), notice_coram:v("notice_coram").trim(),
+      counter_status:v("counter_status").trim(),
+      urgency_grounds:$("urgency_grounds").value,
+      pf_ready:v("pf_ready").trim(), pf_date_appearing:v("pf_date_appearing").trim(),
+      pf_service:v("pf_service").trim(), pf_process_date:v("pf_process_date").trim(),
+      pf_status:v("pf_status").trim(), pf_leave:v("pf_leave").trim(),
+      pf_latest_order:v("pf_latest_order").trim(),
+      pf_latest_order_by:v("pf_latest_order_by").trim(),
+      pf_counter:v("pf_counter").trim(), pf_listed_on:v("pf_listed_on").trim(),
+      pf_earlier_mention:v("pf_earlier_mention").trim(),
+      pf_to_serve:v("pf_to_serve").trim(),
+      pf_mentioning_adv:v("pf_mentioning_adv").trim(),
+      pf_mobile:v("pf_mobile").trim(), pf_email:v("pf_email").trim()
     };
   }
   function download(blob,name){
@@ -913,23 +1412,114 @@
     a.href=url; a.download=name; document.body.appendChild(a); a.click();
     document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},1500);
   }
+  // ---- missing-information popup ----
+  function neededFields(d){
+    var miss=[];
+    function need(id,label,hint){
+      if(!String(d[id]||"").trim()) miss.push({id:id,label:label,hint:hint||""});
+    }
+    if(/Urgency Letter/.test(d.doc_type)){
+      if(!d.slp_no && !d.diary_no)
+        miss.push({id:"diary_no",label:"Diary No. (or fill SLP No. above)",hint:"appears in the caption of both documents"});
+      if(d.is_fresh && (!d.order_date || d.order_date==="__.__.____"))
+        miss.push({id:"order_date",label:"Date of the impugned order",hint:"the letter states the order challenged"});
+      if(d.is_fresh && (!d.court || d.court==="High Court"))
+        miss.push({id:"court",label:"Court that passed the impugned order"});
+      if(d.notice_issued && !d.notice_date)
+        miss.push({id:"notice_date",label:"Date on which notice was issued"});
+      need("urgency_grounds","Grounds for urgency / reason for mentioning","at least one ground");
+      need("ltr_matter_type","Matter type","e.g. Bail Matter");
+      need("pf_service","Proforma 3: service position","e.g. SERVICE COMPLETE");
+      need("pf_status","Proforma 5: status of matter","e.g. PENDING AT MOTION HEARING STAGE");
+      need("pf_listed_on","Proforma 10: main matter listed on");
+    } else if(!/Vakalatnama/.test(d.doc_type)){
+      if(!d.order_date || d.order_date==="__.__.____")
+        miss.push({id:"order_date",label:"Date of the impugned order",hint:"used in Paragraph 1"});
+      if(!d.court || d.court==="High Court")
+        miss.push({id:"court",label:"Court that passed the impugned order"});
+      if(!d.case_details || d.case_details==="________")
+        miss.push({id:"case_details",label:"Case No. before that Court"});
+      if(/Condonation of Delay/.test(d.doc_type)) need("delay_days","Number of days of delay");
+      if(/Official Translation/.test(d.doc_type)){
+        need("language","Vernacular language","e.g. Hindi");
+        need("trans_annex","Annexure No(s). to be translated","e.g. P-3, P-4 and P-7");
+      }
+      if(/Certified Copy/.test(d.doc_type)) need("impugned_annex","Annexure No. of the impugned order","e.g. P-1");
+      if(/Directions/.test(d.doc_type)) need("direction_sought","Direction sought (prayer clause)");
+    } else {
+      need("vak_name","Name of executant");
+      need("vak_father","Father's name (S/o)");
+      need("vak_age","Age");
+      need("vak_address","Address (R/o)");
+    }
+    return miss;
+  }
+
+  function askMissing(miss, onDone){
+    var box=$("modalfields"); box.innerHTML="";
+    miss.forEach(function(f){
+      var lab=document.createElement("label");
+      lab.textContent=f.label;
+      if(f.hint){ var s=document.createElement("span"); s.className="hint";
+                  s.textContent=" — "+f.hint; lab.appendChild(s); }
+      var inp=document.createElement(f.id==="urgency_grounds"?"textarea":"input");
+      if(f.id!=="urgency_grounds") inp.type="text";
+      else inp.rows=3;
+      inp.setAttribute("data-target",f.id);
+      var cur=$(f.id) ? $(f.id).value : "";
+      if(cur && cur!=="__.__.____" && cur!=="High Court" && cur!=="________") inp.value=cur;
+      box.appendChild(lab); box.appendChild(inp);
+    });
+    $("modalbg").classList.add("on");
+    function close(){ $("modalbg").classList.remove("on");
+      $("modalok").onclick=null; $("modalskip").onclick=null; }
+    $("modalok").onclick=function(){
+      box.querySelectorAll("[data-target]").forEach(function(inp){
+        var id=inp.getAttribute("data-target");
+        if($(id) && inp.value.trim()) $(id).value=inp.value.trim();
+      });
+      close(); onDone();
+    };
+    $("modalskip").onclick=function(){ close(); onDone(); };
+  }
+
+  function makeName(d, what){
+    var who=(d.petitioner.split("\n")[0]||"").slice(0,24).replace(/[^A-Za-z0-9]+/g,"_");
+    return what+"_"+who+".docx";
+  }
+
+  function doGenerate(){
+    var d=collect();
+    var btn=$("generate"); btn.disabled=true; var old=btn.textContent;
+    btn.textContent="Generating…";
+    function finish(msg){ toast(msg); btn.disabled=false; btn.textContent=old; }
+    try{
+      if(/Urgency Letter/.test(d.doc_type)){
+        var letter=E.buildUrgencyLetter(docx,d), pro=E.buildProforma(docx,d);
+        docx.Packer.toBlob(letter).then(function(b1){
+          download(b1, makeName(d,"Urgency_Letter"));
+          return docx.Packer.toBlob(pro);
+        }).then(function(b2){
+          setTimeout(function(){ download(b2, makeName(d,"Mentioning_Proforma")); }, 600);
+          finish("Saved both: urgency letter and mentioning proforma — review before filing.");
+        }).catch(function(err){ finish("Error: "+err.message); });
+      } else {
+        docx.Packer.toBlob(E.buildDoc(docx,d)).then(function(blob){
+          var fn=d.doc_type.replace(/[^A-Za-z0-9]+/g,"_")+"_"+
+                 (d.petitioner.split("\n")[0].slice(0,24).replace(/[^A-Za-z0-9]+/g,"_"))+".docx";
+          download(blob,fn); finish("Saved: "+fn+" — review before filing.");
+        }).catch(function(err){ finish("Error: "+err.message); });
+      }
+    }catch(err){ finish("Error: "+err.message); }
+  }
+
   $("generate").addEventListener("click", function(){
     if(typeof docx==="undefined"){ toast("Document library still loading — try again in a moment."); return; }
     var d=collect();
     if(!d.petitioner || !d.respondent){ toast("Please enter the names of both parties."); return; }
-    if(d.doc_type!=="Vakalatnama with Memo of Appearance" && d.order_date==="__.__.____"){
-      if(!confirm("The date of the impugned order is blank. Paragraph 1 will carry a blank. Continue?")) return;
-    }
-    var btn=$("generate"); btn.disabled=true; var old=btn.textContent; btn.textContent="Generating…";
-    try{
-      var doc=E.buildDoc(docx, d);
-      docx.Packer.toBlob(doc).then(function(blob){
-        var fn=d.doc_type.replace(/[^A-Za-z0-9]+/g,"_")+"_"+
-               (d.petitioner.split("\n")[0].slice(0,24).replace(/[^A-Za-z0-9]+/g,"_"))+".docx";
-        download(blob,fn); toast("Saved: "+fn+" — review before filing.");
-        btn.disabled=false; btn.textContent=old;
-      }).catch(function(err){ toast("Error: "+err.message); btn.disabled=false; btn.textContent=old; });
-    }catch(err){ toast("Error: "+err.message); btn.disabled=false; btn.textContent=old; }
+    var miss=neededFields(d);
+    if(miss.length) askMissing(miss, doGenerate);
+    else doGenerate();
   });
 })();
 </script>
